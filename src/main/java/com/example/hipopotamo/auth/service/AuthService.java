@@ -2,7 +2,6 @@ package com.example.hipopotamo.auth.service;
 
 import com.example.hipopotamo.auth.dto.AuthenticationRequest;
 import com.example.hipopotamo.auth.dto.RegisterRequest;
-
 import com.example.hipopotamo.user.model.User;
 import com.example.hipopotamo.user.model.UserRole;
 import com.example.hipopotamo.user.repository.UserRepository;
@@ -17,16 +16,13 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
     private final JwtService jwtService;
 
     public String register(RegisterRequest request) {
-        // Verificar si el email ya existe
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            return null;
+            return null; // O lanzar excepción según tu preferencia
         }
 
-        // Crear nuevo usuario
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -37,24 +33,19 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(UserRole.USER);
 
-        // Guardar usuario
         userRepository.save(user);
 
-        // Generar y retornar token JWT
         return jwtService.generateToken(user.getEmail());
     }
 
     public String login(AuthenticationRequest request) {
-        // Buscar usuario por email
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
 
-        // Verificar contraseña
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BadCredentialsException("Credenciales inválidas");
         }
 
-        // Generar y retornar token JWT
         return jwtService.generateToken(user.getEmail());
     }
-} 
+}
