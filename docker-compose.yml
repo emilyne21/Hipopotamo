@@ -1,0 +1,31 @@
+version: "3.8"
+services:
+
+  db:
+    image: postgres:15
+    container_name: loving_williams
+    ports:
+      - "6363:5432"
+    environment:
+      POSTGRES_DB: hipo_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
+    # you probably want a volume here so data persists
+    # volumes: [ "pgdata:/var/lib/postgresql/data" ]
+
+  app:
+    image: your-app-image   # or build: .
+    container_name: loving_williams
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../hipopotamo/.env
+    # override the URL to point at the service name + its internal port
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hipo_db
+#volumes:
+#  pgdata:
+
+#docker compose up -d
